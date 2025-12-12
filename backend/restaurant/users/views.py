@@ -47,7 +47,13 @@ def customer_order(request):
     if request.method == 'POST':
         form = OrderForm(request.POST)
         if form.is_valid():
-            order = form.save()
+            order = form.save(commit=False)
+            selected_table = order.table
+            if selected_table:
+                selected_table.is_occupied = True
+                selected_table.save()
+
+            order.save()
             return redirect('order_status', order_id=order.id)
     else:
         form = OrderForm()
@@ -120,7 +126,11 @@ def confirm_payment(request, order_id):
         if order.status == 'ready':
             order.status = 'paid'
             order.save()
-            print(f"Order #{order.id} has been paid!") # Print INSIDE the block
+
+            if order.table:
+                order.table.is_occupied = False
+                order.table.save()
+            print(f"Order #{order.id} has been paid!. Table {order.table.table_number} is now free.") # Print INSIDE the block
             
     # 3. Redirect immediately. Do not try to access 'order' or 'status' here
     # because if the request wasn't POST, those variables don't exist.

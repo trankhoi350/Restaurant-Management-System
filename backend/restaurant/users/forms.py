@@ -1,6 +1,6 @@
 from django import forms 
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm, AdminUserCreationForm
-from .models import CustomUser, Meal, Order
+from .models import CustomUser, Meal, Order, Table
 
 class CustomerSignUpForm(UserCreationForm):
     class Meta:
@@ -24,9 +24,15 @@ class OrderForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-select'})
     )
 
+    table = forms.ModelChoiceField(
+        queryset=Table.objects.filter(is_occupied=False),
+        empty_label="--Select your table--",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+
     class Meta:
         model = Order
-        fields = ['customer_name', 'meal', 'special_requests']
+        fields = ['customer_name', 'table', 'meal', 'special_requests']
 
         widgets = {
             'customer_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter your name'}),
